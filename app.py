@@ -1,5 +1,5 @@
 """
-Telugu Books - a personal Streamlit library for PDFs stored on GitHub.
+TatvaVaani - a personal Streamlit library for PDFs stored on GitHub.
 
 HOW IT WORKS
   1. Upload PDF files into `books/` on GitHub (Add file -> Upload files).
@@ -16,10 +16,10 @@ import pymupdf
 import streamlit as st
 
 # ---------------- Settings you can change ----------------
-APP_NAME = "Telugu Books"
-AUTHOR_NAME = ""
-TAGLINE = f"Your Pocket Library of Telugu Books"
-MANTRA = "Simple to Open, Impossible to put down"
+APP_NAME = "TatvaVaani"
+AUTHOR_NAME = "Your Name"
+TAGLINE = f"తత్వవాణి · Collected writings by {AUTHOR_NAME}"
+MANTRA = "ॐ नमः शिवाय  •  ॐ नमो नारायणाय"
 # ---------------------------------------------------------
 
 ROOT = Path(__file__).parent
@@ -148,4 +148,341 @@ h1, h2, h3 {{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap:
+  gap: 18px;
+  background: linear-gradient(160deg, #fffdf8 0%, #f3e7cf 100%);
+  border: 1px solid rgba(194, 152, 75, 0.65);
+  border-top: 4px solid var(--accent);
+  border-radius: 18px;
+  padding: 22px 26px;
+  box-shadow: 0 12px 32px rgba(62, 34, 18, 0.08);
+}}
+.hero .center {{ text-align: center; flex: 1; }}
+.hero .om {{
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--accent);
+}}
+.hero h1 {{
+  margin: 2px 0 4px;
+  font-size: 42px;
+  line-height: 1.05;
+  color: var(--ink);
+}}
+.hero .tagline {{
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+  font-style: italic;
+}}
+.hero .mantra {{
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  margin-top: 10px;
+  color: #7c5220;
+  font-size: 15px;
+  border-top: 1px dashed rgba(140, 59, 25, 0.25);
+  padding-top: 8px;
+  display: inline-block;
+}}
+
+.deity {{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 112px;
+  flex-shrink: 0;
+}}
+.deity svg, .deity img {{
+  width: 96px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(194, 152, 75, 0.55);
+  background: #fbf6ea;
+}}
+.deity span {{
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}}
+
+.shelf-rule {{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 20px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}}
+.shelf-rule::before, .shelf-rule::after {{
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(194, 152, 75, 0.7), transparent);
+}}
+
+.book-card {{
+  background: var(--paper-card);
+  border: 1px solid rgba(194, 152, 75, 0.45);
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  box-shadow: 0 6px 18px rgba(62, 34, 18, 0.06);
+  margin-bottom: 8px;
+}}
+.card-title {{
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+  margin: 10px 0 2px;
+  line-height: 1.18;
+  min-height: 48px;
+}}
+.card-meta {{
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}}
+
+div[data-testid="stImage"] img {{
+  border-radius: 8px;
+  border: 1px solid rgba(62, 34, 18, 0.14);
+  box-shadow: 0 8px 20px rgba(62, 34, 18, 0.12);
+  background: #fff;
+}}
+
+.stButton>button, .stDownloadButton>button {{
+  border-radius: 10px;
+  border: 1px solid rgba(140, 59, 25, 0.45);
+  color: var(--ink);
+  background: #fffdf8;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}}
+.stButton>button:hover, .stDownloadButton>button:hover {{
+  background: var(--accent);
+  color: #fffdf8;
+  border-color: var(--accent);
+}}
+
+.st-key-bar div[data-testid="stHorizontalBlock"],
+.st-key-nav div[data-testid="stHorizontalBlock"],
+.st-key-nav2 div[data-testid="stHorizontalBlock"] {{
+  flex-wrap: nowrap !important;
+  gap: 8px;
+  align-items: end;
+}}
+.st-key-bar div[data-testid="stColumn"],
+.st-key-nav div[data-testid="stColumn"],
+.st-key-nav2 div[data-testid="stColumn"] {{
+  min-width: 0 !important;
+  width: auto !important;
+  flex: 1 1 0 !important;
+}}
+
+.reader-title {{
+  text-align: center;
+  margin: 8px 0 12px;
+  font-size: 32px;
+}}
+
+.footer {{
+  text-align: center;
+  color: var(--ink-muted);
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(194, 152, 75, 0.35);
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  font-size: 16px;
+}}
+
+@media (max-width: 640px) {{
+  .hero {{ padding: 14px 12px; gap: 8px; }}
+  .deity {{ width: 54px; }}
+  .deity svg, .deity img {{ width: 52px; height: 62px; }}
+  .deity span {{ display: none; }}
+  .hero h1 {{ font-size: 28px; }}
+  .hero .om {{ font-size: 26px; }}
+  .hero .tagline {{ font-size: 13px; }}
+  .hero .mantra {{ font-size: 12px; }}
+  .st-key-grid div[data-testid="stHorizontalBlock"] {{ flex-wrap: wrap !important; gap: 12px; }}
+  .st-key-grid div[data-testid="stColumn"] {{
+    flex: 0 0 calc(50% - 6px) !important;
+    min-width: 0 !important;
+    width: calc(50% - 6px) !important;
+  }}
+  .card-title {{ font-size: 17px; min-height: 40px; }}
+}}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+
+def list_books() -> list[Path]:
+    BOOKS_DIR.mkdir(exist_ok=True)
+    return sorted(BOOKS_DIR.glob("*.pdf"), key=lambda p: p.name.lower())
+
+
+@st.cache_data(show_spinner=False)
+def book_info(path: str, mtime: float) -> dict:
+    with pymupdf.open(path) as doc:
+        title = (doc.metadata or {}).get("title") or ""
+        pages = doc.page_count
+    if not title.strip():
+        title = Path(path).stem.replace("_", " ").replace("-", " ").strip().title()
+    return {"title": title, "pages": pages}
+
+
+@st.cache_data(show_spinner=False, max_entries=400)
+def render_page(path: str, mtime: float, page_no: int, zoom: float) -> bytes:
+    with pymupdf.open(path) as doc:
+        page = doc[page_no - 1]
+        return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png")
+
+
+def open_book(name: str) -> None:
+    st.session_state.book = name
+    st.session_state.page = 1
+    st.query_params["book"] = name
+
+
+def close_book() -> None:
+    st.session_state.book = None
+    st.query_params.clear()
+
+
+def step(delta: int, total: int) -> None:
+    st.session_state.page = max(1, min(total, st.session_state.page + delta))
+
+
+def header() -> None:
+    st.markdown(
+        f"""
+<div class='hero'>
+  {deity('shiva', 'Shiva', shiva_emblem())}
+  <div class='center'>
+    <div class='om'>ॐ</div>
+    <h1>{APP_NAME}</h1>
+    <p class='tagline'>{TAGLINE}</p>
+    <div class='mantra'>{MANTRA}</div>
+  </div>
+  {deity('vishnu', 'Vishnu', vishnu_emblem())}
+</div>
+<div class='shelf-rule'><span>TatvaVaani Archive</span></div>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def library(books: list[Path]) -> None:
+    if not books:
+        st.info("No PDFs found in `books/`. Upload a PDF to GitHub under `books/` to publish it here.")
+        return
+
+    top_left, top_right = st.columns([4, 1])
+    query = top_left.text_input(
+        "Search",
+        placeholder="Search titles or filenames…",
+        label_visibility="collapsed",
+    )
+    if top_right.button("↻ Refresh", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
+    items = [(p, book_info(str(p), p.stat().st_mtime)) for p in books]
+    if query:
+        q = query.lower()
+        items = [(p, i) for p, i in items if q in i["title"].lower() or q in p.name.lower()]
+
+    st.markdown(f"### Collected Works · {len(items)} book{'s' if len(items) != 1 else ''}")
+
+    per_row = 4
+    grid = st.container(key="grid")
+    for start in range(0, len(items), per_row):
+        cols = grid.columns(per_row, gap="medium")
+        for col, (p, info) in zip(cols, items[start : start + per_row]):
+            with col:
+                st.markdown("<div class='book-card'>", unsafe_allow_html=True)
+                st.image(render_page(str(p), p.stat().st_mtime, 1, 0.65), use_container_width=True)
+                st.markdown(
+                    f"<div class='card-title'>{info['title']}</div>"
+                    f"<div class='card-meta'>{info['pages']} pages</div>",
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    "Open to Read",
+                    key=f"read_{p.name}",
+                    on_click=open_book,
+                    args=(p.name,),
+                    use_container_width=True,
+                )
+                st.markdown("</div>", unsafe_allow_html=True)
+
+
+def reader(path: Path) -> None:
+    info = book_info(str(path), path.stat().st_mtime)
+    total = info["pages"]
+    st.session_state.page = max(1, min(total, st.session_state.get("page", 1)))
+
+    with st.container(key="bar"):
+        top = st.columns(2)
+        top[0].button("← Back to Library", on_click=close_book, use_container_width=True)
+        top[1].download_button(
+            "Download PDF",
+            path.read_bytes(),
+            file_name=path.name,
+            mime="application/pdf",
+            use_container_width=True,
+        )
+
+    st.markdown(f"<h2 class='reader-title'>{info['title']}</h2>", unsafe_allow_html=True)
+
+    page = st.session_state.page
+    with st.container(key="nav"):
+        nav = st.columns([1, 1.3, 1])
+        nav[0].button("◀ Prev", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
+        nav[1].number_input(f"Page (of {total})", min_value=1, max_value=total, key="page")
+        nav[2].button("Next ▶", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
+
+    zoom = st.session_state.get("zoom", 2.0)
+    st.image(render_page(str(path), path.stat().st_mtime, st.session_state.page, zoom), use_container_width=True)
+
+    with st.container(key="nav2"):
+        bottom = st.columns([1, 1.3, 1])
+        bottom[0].button("◀ Prev ", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
+        bottom[1].markdown(
+            f"<p style='text-align:center;color:#75533b;margin:8px 0'>{st.session_state.page} / {total}</p>",
+            unsafe_allow_html=True,
+        )
+        bottom[2].button("Next ▶ ", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
+
+    st.select_slider(
+        "Reading magnification",
+        options=[1.0, 1.5, 2.0, 2.5],
+        key="zoom",
+        format_func=lambda z: {1.0: "Small", 1.5: "Medium", 2.0: "Large", 2.5: "Extra large"}[z],
+    )
+
+
+books = list_books()
+names = {p.name: p for p in books}
+
+if "book" not in st.session_state:
+    wanted = st.query_params.get("book")
+    st.session_state.book = wanted if wanted in names else None
+    st.session_state.page = 1
+st.session_state.setdefault("zoom", 2.0)
+
+header()
+if st.session_state.book in names:
+    reader(names[st.session_state.book])
+else:
+    library(books)
+
+st.markdown("<div class='footer'>॥ सर्वे भवन्तु सुखिनः ॥</div>", unsafe_allow_html=True)
