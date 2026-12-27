@@ -126,24 +126,24 @@ def _image_data_uri(path_str: str, mtime: float, size: int) -> str:
     ext = p.suffix.lower().lstrip(".")
     mime = "jpeg" if ext in ("jpg", "jpeg") else ext
     data = base64.b64encode(p.read_bytes()).decode()
-    return f"data:image/{mime};base64,{data};v={int(mtime)}_{size}".replace(
-        f";v={int(mtime)}_{size}", ""
-    ) if False else f"data:image/{mime};base64,{data}"
+    return f"data:image/{mime};base64,{data}"
 
 
 def header_slot(stem: str, label: str, fallback_svg: str) -> str:
     img_path = _find_image(stem)
+    caption = f"<span>{label}</span>" if label.strip() else ""
+    alt_text = label.strip() or stem
     if img_path is not None:
         st_stat = img_path.stat()
         uri = _image_data_uri(str(img_path), st_stat.st_mtime, st_stat.st_size)
         cache_bust = f"{int(st_stat.st_mtime)}-{st_stat.st_size}"
         return (
             f"<div class='deity'>"
-            f"<img src='{uri}' data-v='{cache_bust}' alt='{label}'/>"
-            f"<span>{label}</span>"
+            f"<img src='{uri}' data-v='{cache_bust}' alt='{alt_text}'/>"
+            f"{caption}"
             f"</div>"
         )
-    return f"<div class='deity'>{fallback_svg}<span>{label}</span></div>"
+    return f"<div class='deity'>{fallback_svg}{caption}</div>"
 
 
 CSS = """
@@ -400,14 +400,14 @@ def header() -> None:
     st.markdown(
         f"""
 <div class='hero'>
-  {header_slot(LEFT_IMAGE_STEM, 'Telugu', shiva_emblem())}
+  {header_slot(LEFT_IMAGE_STEM, '', shiva_emblem())}
   <div class='center'>
     <div class='om'>ॐ</div>
     <h1>{APP_NAME}</h1>
     <p class='tagline'>{tagline_text}</p>
     <div class='mantra'>{MANTRA}</div>
   </div>
-  {header_slot(RIGHT_IMAGE_STEM, 'Telugu II', vishnu_emblem())}
+  {header_slot(RIGHT_IMAGE_STEM, '', vishnu_emblem())}
 </div>
 <div class='shelf-rule'><span>Telugubooks Archive</span></div>
 """,
