@@ -3,8 +3,9 @@ TatvaVaani - a personal Streamlit library for PDFs stored on GitHub.
 
 HOW IT WORKS
   1. Upload PDF files into `books/` on GitHub (Add file -> Upload files).
-  2. Streamlit Community Cloud syncs the repo and displays them automatically.
-  3. Built-in SVG emblems are used by default (no images required).
+  2. Upload custom images into `assets/` named `shiva.<ext>` and `vishnu.<ext>`
+     (png, jpg, jpeg, webp) to replace the built-in emblems.
+  3. Streamlit Community Cloud syncs the repo and displays them automatically.
 """
 from __future__ import annotations
 
@@ -99,14 +100,26 @@ def vishnu_emblem() -> str:
 
 
 def deity(name: str, label: str, fallback_svg: str) -> str:
-    for ext, mime in (("png", "png"), ("jpg", "jpeg"), ("jpeg", "jpeg"), ("webp", "webp")):
-        p = ASSETS_DIR / f"{name}.{ext}"
-        if p.exists():
-            data = base64.b64encode(p.read_bytes()).decode()
-            return (
-                f"<div class='deity'><img src='data:image/{mime};base64,{data}' alt='{label}'/>"
-                f"<span>{label}</span></div>"
-            )
+    """Use custom image from assets/ if present, otherwise fall back to SVG."""
+    candidates = []
+    if ASSETS_DIR.exists():
+        for p in sorted(ASSETS_DIR.iterdir()):
+            if p.is_file() and p.stem.lower() == name.lower():
+                ext = p.suffix.lower().lstrip(".")
+                if ext in {"png", "jpg", "jpeg", "webp"}:
+                    candidates.append((ext, p))
+
+    if candidates:
+        ext, p = candidates[0]
+        mime = "jpeg" if ext == "jpg" else ext
+        data = base64.b64encode(p.read_bytes()).decode()
+        return (
+            f"<div class='deity'>"
+            f"<img src='data:image/{mime};base64,{data}' alt='{label}'/>"
+            f"<span>{label}</span>"
+            f"</div>"
+        )
+
     return f"<div class='deity'>{fallback_svg}<span>{label}</span></div>"
 
 
@@ -190,10 +203,18 @@ h1, h2, h3 {
   width: 112px;
   flex-shrink: 0;
 }
-.deity svg, .deity img {
+.deity svg {
   width: 96px;
   height: 110px;
-  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(194, 152, 75, 0.55);
+  background: #fbf6ea;
+}
+.deity img {
+  width: 96px;
+  height: 110px;
+  object-fit: contain;
+  padding: 4px;
   border-radius: 12px;
   border: 1px solid rgba(194, 152, 75, 0.55);
   background: #fbf6ea;
@@ -401,86 +422,3 @@ def library(books: list[Path]) -> None:
     st.markdown(f"### Collected Works · {len(items)} book{'s' if len(items) != 1 else ''}")
 
     per_row = 4
-    grid = st.container(key="grid")
-    for start in range(0, len(items), per_row):
-        cols = grid.columns(per_row, gap="medium")
-        for col, (p, info) in zip(cols, items[start : start + per_row]):
-            with col:
-                st.markdown("<div class='book-card'>", unsafe_allow_html=True)
-                st.image(render_page(str(p), p.stat().st_mtime, 1, 0.65), use_container_width=True)
-                st.markdown(
-                    f"<div class='card-title'>{info['title']}</div>"
-                    f"<div class='card-meta'>{info['pages']} pages</div>",
-                    unsafe_allow_html=True,
-                )
-                st.button(
-                    "Open to Read",
-                    key=f"read_{p.name}",
-                    on_click=open_book,
-                    args=(p.name,),
-                    use_container_width=True,
-                )
-                st.markdown("</div>", unsafe_allow_html=True)
-
-
-def reader(path: Path) -> None:
-    info = book_info(str(path), path.stat().st_mtime)
-    total = info["pages"]
-    st.session_state.page = max(1, min(total, st.session_state.get("page", 1)))
-
-    with st.container(key="bar"):
-        top = st.columns(2)
-        top[0].button("← Back to Library", on_click=close_book, use_container_width=True)
-        top[1].download_button(
-            "Download PDF",
-            path.read_bytes(),
-            file_name=path.name,
-            mime="application/pdf",
-            use_container_width=True,
-        )
-
-    st.markdown(f"<h2 class='reader-title'>{info['title']}</h2>", unsafe_allow_html=True)
-
-    page = st.session_state.page
-    with st.container(key="nav"):
-        nav = st.columns([1, 1.3, 1])
-        nav[0].button("◀ Prev", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
-        nav[1].number_input(f"Page (of {total})", min_value=1, max_value=total, key="page")
-        nav[2].button("Next ▶", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
-
-    zoom = st.session_state.get("zoom", 2.0)
-    st.image(render_page(str(path), path.stat().st_mtime, st.session_state.page, zoom), use_container_width=True)
-
-    with st.container(key="nav2"):
-        bottom = st.columns([1, 1.3, 1])
-        bottom[0].button("◀ Prev ", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
-        bottom[1].markdown(
-            f"<p style='text-align:center;color:#75533b;margin:8px 0'>{st.session_state.page} / {total}</p>",
-            unsafe_allow_html=True,
-        )
-        bottom[2].button("Next ▶ ", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
-
-    st.select_slider(
-        "Reading magnification",
-        options=[1.0, 1.5, 2.0, 2.5],
-        key="zoom",
-        format_func=lambda z: {1.0: "Small", 1.5: "Medium", 2.0: "Large", 2.5: "Extra large"}[z],
-    )
-
-
-books = list_books()
-names = {p.name: p for p in books}
-
-if "book" not in st.session_state:
-    wanted = st.query_params.get("book")
-    st.session_state.book = wanted if wanted in names else None
-    st.session_state.page = 1
-st.session_state.setdefault("zoom", 2.0)
-
-header()
-if st.session_state.book in names:
-    reader(names[st.session_state.book])
-else:
-    library(books)
-
-st.markdown("<div class='footer'>॥ सर्वे भवन्तु सुखिनः ॥</div>", unsafe_allow_html=True)
