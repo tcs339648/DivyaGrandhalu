@@ -1,14 +1,11 @@
 """
-Divya Granth - a simple library app for your spiritual books.
+TatvaVaani - a personal Streamlit library for PDFs stored on GitHub.
 
 HOW IT WORKS
-  Put a PDF file in the  books/  folder (on GitHub: Add file > Upload files).
-  The app finds it on its own and shows it in the library. Nothing else to edit.
-
-OPTIONAL
-  Put your own pictures of Lord Shiva and Lord Vishnu in the  assets/  folder,
-  named  shiva.png  and  vishnu.png  (or .jpg / .webp). They replace the
-  built-in Trishul and Sudarshan Chakra emblems in the header.
+  1. Upload PDF files into `books/` on GitHub (Add file -> Upload files).
+  2. Streamlit Community Cloud syncs the repo and displays them automatically.
+  3. Optional: add `assets/shiva.{png,jpg,jpeg,webp}` and `assets/vishnu.{png,jpg,jpeg,webp}`
+     to replace the built-in emblems.
 """
 from __future__ import annotations
 
@@ -20,8 +17,9 @@ import pymupdf
 import streamlit as st
 
 # ---------------- Settings you can change ----------------
-APP_NAME = "Divya Granth"
-TAGLINE = "Spiritual books by Your Name"
+APP_NAME = "TatvaVaani"
+AUTHOR_NAME = "Your Name"
+TAGLINE = f"తత్వవాణి · Collected writings by {AUTHOR_NAME}"
 MANTRA = "ॐ नमः शिवाय  •  ॐ नमो नारायणाय"
 # ---------------------------------------------------------
 
@@ -29,16 +27,15 @@ ROOT = Path(__file__).parent
 BOOKS_DIR = ROOT / "books"
 ASSETS_DIR = ROOT / "assets"
 
-st.set_page_config(page_title=APP_NAME, page_icon="🕉️", layout="wide")
+st.set_page_config(page_title=APP_NAME, page_icon="📜", layout="wide")
 
 
-# ---------------- Artwork (drawn in code, no image files needed) ----------------
 def _b64(text: str) -> str:
     return base64.b64encode(text.encode("utf-8")).decode()
 
 
 def swastika(x: float, y: float, s: float, color: str, width: float) -> str:
-    """Hindu (right-facing) swastika with four dots, centred at x,y, arm length s."""
+    """Right-facing auspicious motif with four dots."""
     a = s
     d = s * 0.5
     return (
@@ -52,121 +49,274 @@ def swastika(x: float, y: float, s: float, color: str, width: float) -> str:
 
 
 BG_TILE = _b64(
-    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'>"
-    f"<g opacity='0.07'>{swastika(40, 40, 22, '#b4410c', 5)}"
-    "<text x='120' y='135' font-size='40' text-anchor='middle' fill='#b4410c' "
+    "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'>"
+    f"<g opacity='0.045'>{swastika(45, 45, 18, '#6b3416', 3.5)}"
+    "<text x='135' y='145' font-size='34' text-anchor='middle' fill='#6b3416' "
     "font-family='serif'>ॐ</text></g></svg>"
 )
 
 
 def shiva_emblem() -> str:
-    """Trishul with damaru and crescent moon."""
     return """
 <svg viewBox='0 0 120 140' xmlns='http://www.w3.org/2000/svg' class='emblem'>
-  <circle cx='60' cy='66' r='56' fill='#fde68a' opacity='.55'/>
-  <circle cx='60' cy='66' r='46' fill='none' stroke='#f59e0b' stroke-width='1.5' stroke-dasharray='3 4'/>
-  <path d='M33 18 a13 13 0 1 0 14 22 a10 10 0 1 1 -14 -22z' fill='#fffbeb' stroke='#d97706' stroke-width='1.5'/>
-  <g stroke='#7c2d12' stroke-width='4.5' fill='none' stroke-linecap='round'>
-    <line x1='60' y1='26' x2='60' y2='128'/>
-    <path d='M60 44 C42 44 36 34 36 16'/><path d='M60 44 C78 44 84 34 84 16'/>
+  <circle cx='60' cy='68' r='52' fill='#f3e5c2' opacity='.65'/>
+  <circle cx='60' cy='68' r='44' fill='none' stroke='#b88b3a' stroke-width='1.2' stroke-dasharray='3 4'/>
+  <path d='M33 20 a13 13 0 1 0 14 22 a10 10 0 1 1 -14 -22z' fill='#fbf6ea' stroke='#9a6b26' stroke-width='1.4'/>
+  <g stroke='#5c2810' stroke-width='4' fill='none' stroke-linecap='round'>
+    <line x1='60' y1='28' x2='60' y2='126'/>
+    <path d='M60 46 C43 46 37 36 37 18'/><path d='M60 46 C77 46 83 36 83 18'/>
   </g>
-  <path d='M60 8 L66 30 L54 30 Z' fill='#7c2d12'/>
-  <path d='M36 8 L41 20 L31 20 Z' fill='#7c2d12'/><path d='M84 8 L89 20 L79 20 Z' fill='#7c2d12'/>
-  <path d='M48 62 H72 L60 74 Z M48 86 H72 L60 74 Z' fill='#b45309' stroke='#7c2d12' stroke-width='1.5'/>
-  <path d='M72 70 q10 6 4 14' stroke='#7c2d12' stroke-width='1.5' fill='none'/>
-  <g stroke='#fff7ed' stroke-width='2.4' stroke-linecap='round' opacity='.9'>
-    <line x1='44' y1='100' x2='76' y2='100'/><line x1='42' y1='106' x2='78' y2='106'/><line x1='44' y1='112' x2='76' y2='112'/>
-  </g>
+  <path d='M60 10 L65 31 L55 31 Z' fill='#5c2810'/>
+  <path d='M37 10 L41 21 L33 21 Z' fill='#5c2810'/><path d='M83 10 L87 21 L79 21 Z' fill='#5c2810'/>
+  <path d='M49 64 H71 L60 75 Z M49 86 H71 L60 75 Z' fill='#b88b3a' stroke='#5c2810' stroke-width='1.3'/>
 </svg>"""
 
 
 def vishnu_emblem() -> str:
-    """Sudarshan Chakra above a Vaishnava tilak (namam)."""
     teeth = []
     for i in range(16):
         ang = 2 * math.pi * i / 16
         ang2 = ang + 2 * math.pi / 32
-        x1, y1 = 60 + 30 * math.cos(ang), 56 + 30 * math.sin(ang)
-        x2, y2 = 60 + 40 * math.cos(ang2), 56 + 40 * math.sin(ang2)
-        x3, y3 = 60 + 30 * math.cos(ang + 2 * math.pi / 16), 56 + 30 * math.sin(ang + 2 * math.pi / 16)
+        x1, y1 = 60 + 29 * math.cos(ang), 58 + 29 * math.sin(ang)
+        x2, y2 = 60 + 39 * math.cos(ang2), 58 + 39 * math.sin(ang2)
+        x3, y3 = 60 + 29 * math.cos(ang + 2 * math.pi / 16), 58 + 29 * math.sin(ang + 2 * math.pi / 16)
         teeth.append(f"M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f} L{x3:.1f} {y3:.1f}")
     spokes = "".join(
-        f"<line x1='60' y1='56' x2='{60 + 26 * math.cos(2 * math.pi * i / 12):.1f}' "
-        f"y2='{56 + 26 * math.sin(2 * math.pi * i / 12):.1f}'/>"
+        f"<line x1='60' y1='58' x2='{60 + 25 * math.cos(2 * math.pi * i / 12):.1f}' "
+        f"y2='{58 + 25 * math.sin(2 * math.pi * i / 12):.1f}'/>"
         for i in range(12)
     )
     return f"""
 <svg viewBox='0 0 120 140' xmlns='http://www.w3.org/2000/svg' class='emblem'>
-  <circle cx='60' cy='66' r='56' fill='#fde68a' opacity='.55'/>
-  <path d='{" ".join(teeth)} Z' fill='#f59e0b' stroke='#b45309' stroke-width='1.2'/>
-  <circle cx='60' cy='56' r='30' fill='#fef3c7' stroke='#1e3a8a' stroke-width='4'/>
-  <g stroke='#1e3a8a' stroke-width='2.2'>{spokes}</g>
-  <circle cx='60' cy='56' r='8' fill='#1e3a8a'/><circle cx='60' cy='56' r='3' fill='#fbbf24'/>
-  <path d='M47 102 L52 132 L68 132 L73 102' fill='none' stroke='#ffffff' stroke-width='6' stroke-linecap='round'/>
-  <path d='M47 102 L52 132 L68 132 L73 102' fill='none' stroke='#94a3b8' stroke-width='1' />
-  <line x1='60' y1='108' x2='60' y2='130' stroke='#dc2626' stroke-width='4' stroke-linecap='round'/>
+  <circle cx='60' cy='68' r='52' fill='#f3e5c2' opacity='.65'/>
+  <path d='{" ".join(teeth)} Z' fill='#c5963e' stroke='#7c4d12' stroke-width='1.1'/>
+  <circle cx='60' cy='58' r='29' fill='#fbf6ea' stroke='#263b66' stroke-width='3.5'/>
+  <g stroke='#263b66' stroke-width='2'>{spokes}</g>
+  <circle cx='60' cy='58' r='7.5' fill='#263b66'/><circle cx='60' cy='58' r='2.8' fill='#e5be6b'/>
+  <path d='M48 103 L53 130 L67 130 L72 103' fill='none' stroke='#fbf6ea' stroke-width='5.5' stroke-linecap='round'/>
+  <path d='M48 103 L53 130 L67 130 L72 103' fill='none' stroke='#8d7b68' stroke-width='1'/>
+  <line x1='60' y1='109' x2='60' y2='128' stroke='#a8322d' stroke-width='3.6' stroke-linecap='round'/>
 </svg>"""
 
 
 def deity(name: str, label: str, fallback_svg: str) -> str:
-    """Use the user's own picture from assets/ if present, otherwise the emblem."""
     for ext, mime in (("png", "png"), ("jpg", "jpeg"), ("jpeg", "jpeg"), ("webp", "webp")):
         p = ASSETS_DIR / f"{name}.{ext}"
         if p.exists():
             data = base64.b64encode(p.read_bytes()).decode()
-            return (f"<div class='deity'><img src='data:image/{mime};base64,{data}' alt='{label}'/>"
-                    f"<span>{label}</span></div>")
+            return (
+                f"<div class='deity'><img src='data:image/{mime};base64,{data}' alt='{label}'/>"
+                f"<span>{label}</span></div>"
+            )
     return f"<div class='deity'>{fallback_svg}<span>{label}</span></div>"
 
 
-# ---------------- Look and feel ----------------
 st.markdown(
     f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Cormorant+Garamond:wght@600;700&display=swap');
-.stApp {{
-  background-color:#fff6e5;
-  background-image:url("data:image/svg+xml;base64,{BG_TILE}"),
-    radial-gradient(circle at 50% -10%, #ffd89b 0%, #fff6e5 55%);
-  background-size:160px 160px, 100% 100%;
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Sanskrit&display=swap');
+
+:root {{
+  --paper: #f6f0e2;
+  --paper-card: #fcf9f2;
+  --ink: #3e2212;
+  --ink-muted: #75533b;
+  --accent: #8c3b19;
+  --gold: #c2984b;
 }}
-#MainMenu, footer, header[data-testid="stHeader"] {{visibility:hidden; height:0;}}
-.block-container {{max-width:1100px; padding-top:1.2rem;}}
-h1,h2,h3 {{font-family:'Cormorant Garamond',serif; color:#7c2d12;}}
-.hero {{display:flex; align-items:center; justify-content:space-between; gap:12px;
-  background:linear-gradient(135deg,#ea580c 0%,#c2410c 55%,#9a3412 100%);
-  border-radius:22px; padding:18px 22px; color:#fff7ed;
-  box-shadow:0 10px 30px rgba(154,52,18,.25); border:3px solid #fbbf24;}}
-.hero .center {{text-align:center; flex:1;}}
-.hero .om {{font-family:'Tiro Devanagari Sanskrit',serif; font-size:46px; line-height:1; color:#fde68a;}}
-.hero h1 {{color:#fff7ed; margin:2px 0 0; font-size:44px; padding:0;}}
-.hero p {{margin:0; opacity:.9; font-size:15px;}}
-.hero .mantra {{font-family:'Tiro Devanagari Sanskrit',serif; margin-top:8px; color:#fde68a; font-size:17px;}}
-.deity {{display:flex; flex-direction:column; align-items:center; width:120px;}}
-.deity svg, .deity img {{width:104px; height:120px; object-fit:contain; border-radius:14px;}}
-.deity span {{font-size:13px; color:#fde68a; letter-spacing:.5px;}}
-.toran {{height:16px; margin:6px 0 18px; background:
-  radial-gradient(circle at 10px 0, #f59e0b 7px, transparent 8px) 0 0/20px 16px repeat-x,
-  radial-gradient(circle at 10px 0, #16a34a 9px, transparent 10px) 10px 0/20px 16px repeat-x;}}
-.card-title {{font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:#7c2d12;
-  margin:6px 0 0; line-height:1.15; min-height:46px;}}
-.card-meta {{font-size:13px; color:#92400e; margin-bottom:6px;}}
-div[data-testid="stImage"] img {{border-radius:10px; box-shadow:0 6px 16px rgba(124,45,18,.25);
-  border:2px solid #fcd34d; background:#fff;}}
-.stButton>button, .stDownloadButton>button {{border-radius:999px; border:1.5px solid #c2410c;
-  color:#7c2d12; background:#fff7ed; font-weight:600;}}
-.stButton>button:hover, .stDownloadButton>button:hover {{background:#c2410c; color:#fff;}}
-.st-key-bar div[data-testid="stHorizontalBlock"], .st-key-nav div[data-testid="stHorizontalBlock"],
-.st-key-nav2 div[data-testid="stHorizontalBlock"] {{flex-wrap:nowrap !important; gap:8px; align-items:end;}}
-.st-key-bar div[data-testid="stColumn"], .st-key-nav div[data-testid="stColumn"],
-.st-key-nav2 div[data-testid="stColumn"] {{min-width:0 !important; width:auto !important; flex:1 1 0 !important;}}
-.footer {{text-align:center; color:#92400e; margin-top:28px; font-family:'Tiro Devanagari Sanskrit',serif;}}
-@media (max-width:640px) {{
-  .st-key-grid div[data-testid="stHorizontalBlock"] {{flex-wrap:wrap !important; gap:12px;}}
-  .st-key-grid div[data-testid="stColumn"] {{flex:0 0 calc(50% - 6px) !important; min-width:0 !important; width:calc(50% - 6px) !important;}}
-  .card-title {{font-size:16px; min-height:38px;}}
-  .deity {{width:64px;}} .deity svg, .deity img {{width:60px; height:70px;}} .deity span {{display:none;}}
-  .hero h1 {{font-size:28px;}} .hero .om {{font-size:32px;}} .hero .mantra {{font-size:13px;}}
+
+.stApp {{
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml;base64,{BG_TILE}"),
+    radial-gradient(ellipse at 50% 0%, rgba(217, 179, 115, 0.22) 0%, transparent 62%);
+  background-size: 180px 180px, 100% 100%;
+  color: var(--ink);
+  font-family: 'Newsreader', Georgia, serif;
+}}
+
+#MainMenu, footer, header[data-testid="stHeader"] {{ visibility: hidden; height: 0; }}
+.block-container {{ max-width: 1120px; padding-top: 1.4rem; padding-bottom: 2.5rem; }}
+
+h1, h2, h3 {{
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}}
+
+.hero {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(160deg, #fffdf8 0%, #f3e7cf 100%);
+  border: 1px solid rgba(194, 152, 75, 0.65);
+  border-top: 4px solid var(--accent);
+  border-radius: 18px;
+  padding: 22px 26px;
+  box-shadow: 0 12px 32px rgba(62, 34, 18, 0.08);
+}}
+.hero .center {{ text-align: center; flex: 1; }}
+.hero .om {{
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--accent);
+}}
+.hero h1 {{
+  margin: 2px 0 4px;
+  font-size: 42px;
+  line-height: 1.05;
+  color: var(--ink);
+}}
+.hero .tagline {{
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+  font-style: italic;
+}}
+.hero .mantra {{
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  margin-top: 10px;
+  color: #7c5220;
+  font-size: 15px;
+  border-top: 1px dashed rgba(140, 59, 25, 0.25);
+  padding-top: 8px;
+  display: inline-block;
+}}
+
+.deity {{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 112px;
+  flex-shrink: 0;
+}}
+.deity svg, .deity img {{
+  width: 96px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(194, 152, 75, 0.55);
+  background: #fbf6ea;
+}}
+.deity span {{
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}}
+
+.shelf-rule {{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 20px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}}
+.shelf-rule::before, .shelf-rule::after {{
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(194, 152, 75, 0.7), transparent);
+}}
+
+.book-card {{
+  background: var(--paper-card);
+  border: 1px solid rgba(194, 152, 75, 0.45);
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  box-shadow: 0 6px 18px rgba(62, 34, 18, 0.06);
+  margin-bottom: 8px;
+}}
+.card-title {{
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+  margin: 10px 0 2px;
+  line-height: 1.18;
+  min-height: 48px;
+}}
+.card-meta {{
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}}
+
+div[data-testid="stImage"] img {{
+  border-radius: 8px;
+  border: 1px solid rgba(62, 34, 18, 0.14);
+  box-shadow: 0 8px 20px rgba(62, 34, 18, 0.12);
+  background: #fff;
+}}
+
+.stButton>button, .stDownloadButton>button {{
+  border-radius: 10px;
+  border: 1px solid rgba(140, 59, 25, 0.45);
+  color: var(--ink);
+  background: #fffdf8;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}}
+.stButton>button:hover, .stDownloadButton>button:hover {{
+  background: var(--accent);
+  color: #fffdf8;
+  border-color: var(--accent);
+}}
+
+.st-key-bar div[data-testid="stHorizontalBlock"],
+.st-key-nav div[data-testid="stHorizontalBlock"],
+.st-key-nav2 div[data-testid="stHorizontalBlock"] {{
+  flex-wrap: nowrap !important;
+  gap: 8px;
+  align-items: end;
+}}
+.st-key-bar div[data-testid="stColumn"],
+.st-key-nav div[data-testid="stColumn"],
+.st-key-nav2 div[data-testid="stColumn"] {{
+  min-width: 0 !important;
+  width: auto !important;
+  flex: 1 1 0 !important;
+}}
+
+.reader-title {{
+  text-align: center;
+  margin: 8px 0 12px;
+  font-size: 32px;
+}}
+
+.footer {{
+  text-align: center;
+  color: var(--ink-muted);
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(194, 152, 75, 0.35);
+  font-family: 'Tiro Devanagari Sanskrit', serif;
+  font-size: 16px;
+}}
+
+@media (max-width: 640px) {{
+  .hero {{ padding: 14px 12px; gap: 8px; }}
+  .deity {{ width: 54px; }}
+  .deity svg, .deity img {{ width: 52px; height: 62px; }}
+  .deity span {{ display: none; }}
+  .hero h1 {{ font-size: 28px; }}
+  .hero .om {{ font-size: 26px; }}
+  .hero .tagline {{ font-size: 13px; }}
+  .hero .mantra {{ font-size: 12px; }}
+  .st-key-grid div[data-testid="stHorizontalBlock"] {{ flex-wrap: wrap !important; gap: 12px; }}
+  .st-key-grid div[data-testid="stColumn"] {{
+    flex: 0 0 calc(50% - 6px) !important;
+    min-width: 0 !important;
+    width: calc(50% - 6px) !important;
+  }}
+  .card-title {{ font-size: 17px; min-height: 40px; }}
 }}
 </style>
 """,
@@ -174,7 +324,6 @@ div[data-testid="stImage"] img {{border-radius:10px; box-shadow:0 6px 16px rgba(
 )
 
 
-# ---------------- Reading the books folder ----------------
 def list_books() -> list[Path]:
     BOOKS_DIR.mkdir(exist_ok=True)
     return sorted(BOOKS_DIR.glob("*.pdf"), key=lambda p: p.name.lower())
@@ -212,42 +361,68 @@ def step(delta: int, total: int) -> None:
     st.session_state.page = max(1, min(total, st.session_state.page + delta))
 
 
-# ---------------- Screens ----------------
 def header() -> None:
     st.markdown(
-        f"""<div class='hero'>
-  {deity('shiva', 'Lord Shiva', shiva_emblem())}
-  <div class='center'><div class='om'>ॐ</div><h1>{APP_NAME}</h1><p>{TAGLINE}</p>
-  <div class='mantra'>{MANTRA}</div></div>
-  {deity('vishnu', 'Lord Vishnu', vishnu_emblem())}
-</div><div class='toran'></div>""",
+        f"""
+<div class='hero'>
+  {deity('shiva', 'Shiva', shiva_emblem())}
+  <div class='center'>
+    <div class='om'>ॐ</div>
+    <h1>{APP_NAME}</h1>
+    <p class='tagline'>{TAGLINE}</p>
+    <div class='mantra'>{MANTRA}</div>
+  </div>
+  {deity('vishnu', 'Vishnu', vishnu_emblem())}
+</div>
+<div class='shelf-rule'><span>TatvaVaani Archive</span></div>
+""",
         unsafe_allow_html=True,
     )
 
 
 def library(books: list[Path]) -> None:
     if not books:
-        st.info("No books yet. Add a PDF file to the **books** folder and it will appear here.")
+        st.info("No PDFs found in `books/`. Upload a PDF to GitHub under `books/` to publish it here.")
         return
 
-    query = st.text_input("Search", placeholder="🔍  Search your books…", label_visibility="collapsed")
+    top_left, top_right = st.columns([4, 1])
+    query = top_left.text_input(
+        "Search",
+        placeholder="Search titles or filenames…",
+        label_visibility="collapsed",
+    )
+    if top_right.button("↻ Refresh", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
     items = [(p, book_info(str(p), p.stat().st_mtime)) for p in books]
     if query:
-        items = [(p, i) for p, i in items if query.lower() in i["title"].lower()]
-    st.markdown(f"### 📚 Library  ·  {len(items)} book{'s' if len(items) != 1 else ''}")
+        q = query.lower()
+        items = [(p, i) for p, i in items if q in i["title"].lower() or q in p.name.lower()]
+
+    st.markdown(f"### Collected Works · {len(items)} book{'s' if len(items) != 1 else ''}")
 
     per_row = 4
     grid = st.container(key="grid")
     for start in range(0, len(items), per_row):
         cols = grid.columns(per_row, gap="medium")
-        for col, (p, info) in zip(cols, items[start:start + per_row]):
+        for col, (p, info) in zip(cols, items[start : start + per_row]):
             with col:
-                st.image(render_page(str(p), p.stat().st_mtime, 1, 0.6), width="stretch")
-                st.markdown(f"<div class='card-title'>{info['title']}</div>"
-                            f"<div class='card-meta'>{info['pages']} pages</div>",
-                            unsafe_allow_html=True)
-                st.button("📖  Read", key=f"read_{p.name}", on_click=open_book,
-                          args=(p.name,), width="stretch")
+                st.markdown("<div class='book-card'>", unsafe_allow_html=True)
+                st.image(render_page(str(p), p.stat().st_mtime, 1, 0.65), use_container_width=True)
+                st.markdown(
+                    f"<div class='card-title'>{info['title']}</div>"
+                    f"<div class='card-meta'>{info['pages']} pages</div>",
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    "Open to Read",
+                    key=f"read_{p.name}",
+                    on_click=open_book,
+                    args=(p.name,),
+                    use_container_width=True,
+                )
+                st.markdown("</div>", unsafe_allow_html=True)
 
 
 def reader(path: Path) -> None:
@@ -257,33 +432,44 @@ def reader(path: Path) -> None:
 
     with st.container(key="bar"):
         top = st.columns(2)
-        top[0].button("← Library", on_click=close_book, width="stretch")
-        top[1].download_button("⬇ Download", path.read_bytes(), file_name=path.name,
-                               mime="application/pdf", width="stretch")
-    st.markdown(f"<h2 style='text-align:center;margin:4px 0'>{info['title']}</h2>", unsafe_allow_html=True)
+        top[0].button("← Back to Library", on_click=close_book, use_container_width=True)
+        top[1].download_button(
+            "Download PDF",
+            path.read_bytes(),
+            file_name=path.name,
+            mime="application/pdf",
+            use_container_width=True,
+        )
+
+    st.markdown(f"<h2 class='reader-title'>{info['title']}</h2>", unsafe_allow_html=True)
 
     page = st.session_state.page
     with st.container(key="nav"):
         nav = st.columns([1, 1.3, 1])
-        nav[0].button("◀ Prev", on_click=step, args=(-1, total), disabled=page <= 1, width="stretch")
+        nav[0].button("◀ Prev", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
         nav[1].number_input(f"Page (of {total})", min_value=1, max_value=total, key="page")
-        nav[2].button("Next ▶", on_click=step, args=(1, total), disabled=page >= total, width="stretch")
+        nav[2].button("Next ▶", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
 
     zoom = st.session_state.get("zoom", 2.0)
-    st.image(render_page(str(path), path.stat().st_mtime, st.session_state.page, zoom), width="stretch")
+    st.image(render_page(str(path), path.stat().st_mtime, st.session_state.page, zoom), use_container_width=True)
 
     with st.container(key="nav2"):
         bottom = st.columns([1, 1.3, 1])
-        bottom[0].button("◀ Prev ", on_click=step, args=(-1, total), disabled=page <= 1, width="stretch")
-        bottom[1].markdown(f"<p style='text-align:center;color:#92400e;margin:8px 0'>{st.session_state.page} / {total}</p>",
-                           unsafe_allow_html=True)
-        bottom[2].button("Next ▶ ", on_click=step, args=(1, total), disabled=page >= total, width="stretch")
+        bottom[0].button("◀ Prev ", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
+        bottom[1].markdown(
+            f"<p style='text-align:center;color:#75533b;margin:8px 0'>{st.session_state.page} / {total}</p>",
+            unsafe_allow_html=True,
+        )
+        bottom[2].button("Next ▶ ", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
 
-    st.select_slider("Text size", options=[1.0, 1.5, 2.0, 2.5], key="zoom",
-                     format_func=lambda z: {1.0: "Small", 1.5: "Medium", 2.0: "Large", 2.5: "Extra large"}[z])
+    st.select_slider(
+        "Reading magnification",
+        options=[1.0, 1.5, 2.0, 2.5],
+        key="zoom",
+        format_func=lambda z: {1.0: "Small", 1.5: "Medium", 2.0: "Large", 2.5: "Extra large"}[z],
+    )
 
 
-# ---------------- Main ----------------
 books = list_books()
 names = {p.name: p for p in books}
 
