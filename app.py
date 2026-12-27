@@ -1,5 +1,5 @@
 """
-TatvaVaani - a personal Streamlit library for PDFs stored on GitHub.
+Teugubooks - a personal Streamlit library for PDFs stored on GitHub.
 
 HOW IT WORKS
   1. Upload PDF files into `books/` on GitHub (Add file -> Upload files).
@@ -17,10 +17,10 @@ import pymupdf
 import streamlit as st
 
 # ---------------- Settings you can change ----------------
-APP_NAME = "TatvaVaani"
-AUTHOR_NAME = "Your Name"
-TAGLINE = f"తత్వవాణి · Collected writings by {AUTHOR_NAME}"
-MANTRA = "ॐ नमः शिवाय  •  ॐ नमो नारायणाय"
+APP_NAME = "Teugubooks"
+AUTHOR_NAME = ""
+TAGLINE = f"Your Pocket Library of Telugu Books"
+MANTRA = "Simple to Open, Impossible to put down"
 # ---------------------------------------------------------
 
 ROOT = Path(__file__).parent
@@ -374,7 +374,7 @@ def header() -> None:
   </div>
   {deity('vishnu', 'Vishnu', vishnu_emblem())}
 </div>
-<div class='shelf-rule'><span>TatvaVaani Archive</span></div>
+<div class='shelf-rule'><span>Teugubooks Archive</span></div>
 """,
         unsafe_allow_html=True,
     )
@@ -486,3 +486,4 @@ else:
     library(books)
 
 st.markdown("<div class='footer'>॥ सर्वे भवन्तु सुखिनः ॥</div>", unsafe_allow_html=True)
+
