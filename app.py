@@ -1,11 +1,11 @@
 """
-TatvaVaani - a personal Streamlit library for PDFs stored on GitHub.
+Telugu Books - a personal Streamlit library for PDFs stored on GitHub.
 
 HOW IT WORKS
   1. Upload PDF files into `books/` on GitHub (Add file -> Upload files).
-  2. Upload custom images into `assets/` named `shiva.<ext>` and `vishnu.<ext>`
-     (png, jpg, jpeg, webp) to replace the built-in emblems.
-  3. Streamlit Community Cloud syncs the repo and displays them automatically.
+  2. Streamlit Community Cloud syncs the repo and displays them automatically.
+  3. Optional: add `assets/shiva.{png,jpg,jpeg,webp}` and `assets/vishnu.{png,jpg,jpeg,webp}`
+     to replace the built-in emblems.
 """
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ import pymupdf
 import streamlit as st
 
 # ---------------- Settings you can change ----------------
-APP_NAME = "TatvaVaani"
-AUTHOR_NAME = "Your Name"
-TAGLINE = f"తత్వవాణి · Collected writings by {AUTHOR_NAME}"
-MANTRA = "ॐ नमः शिवाय  •  ॐ नमो नारायणाय"
+APP_NAME = "Telugu Books"
+AUTHOR_NAME = ""
+TAGLINE = f"Your Pocket Library of Telugu Books"
+MANTRA = "Simple to Open, Impossible to put down"
 # ---------------------------------------------------------
 
 ROOT = Path(__file__).parent
@@ -100,62 +100,51 @@ def vishnu_emblem() -> str:
 
 
 def deity(name: str, label: str, fallback_svg: str) -> str:
-    """Use custom image from assets/ if present, otherwise fall back to SVG."""
-    candidates = []
-    if ASSETS_DIR.exists():
-        for p in sorted(ASSETS_DIR.iterdir()):
-            if p.is_file() and p.stem.lower() == name.lower():
-                ext = p.suffix.lower().lstrip(".")
-                if ext in {"png", "jpg", "jpeg", "webp"}:
-                    candidates.append((ext, p))
-
-    if candidates:
-        ext, p = candidates[0]
-        mime = "jpeg" if ext == "jpg" else ext
-        data = base64.b64encode(p.read_bytes()).decode()
-        return (
-            f"<div class='deity'>"
-            f"<img src='data:image/{mime};base64,{data}' alt='{label}'/>"
-            f"<span>{label}</span>"
-            f"</div>"
-        )
-
+    for ext, mime in (("png", "png"), ("jpg", "jpeg"), ("jpeg", "jpeg"), ("webp", "webp")):
+        p = ASSETS_DIR / f"{name}.{ext}"
+        if p.exists():
+            data = base64.b64encode(p.read_bytes()).decode()
+            return (
+                f"<div class='deity'><img src='data:image/{mime};base64,{data}' alt='{label}'/>"
+                f"<span>{label}</span></div>"
+            )
     return f"<div class='deity'>{fallback_svg}<span>{label}</span></div>"
 
 
-CSS = """
+st.markdown(
+    f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Sanskrit&display=swap');
 
-:root {
+:root {{
   --paper: #f6f0e2;
   --paper-card: #fcf9f2;
   --ink: #3e2212;
   --ink-muted: #75533b;
   --accent: #8c3b19;
   --gold: #c2984b;
-}
+}}
 
-.stApp {
+.stApp {{
   background-color: var(--paper);
   background-image:
-    url("data:image/svg+xml;base64,__BG_TILE__"),
+    url("data:image/svg+xml;base64,{BG_TILE}"),
     radial-gradient(ellipse at 50% 0%, rgba(217, 179, 115, 0.22) 0%, transparent 62%);
   background-size: 180px 180px, 100% 100%;
   color: var(--ink);
   font-family: 'Newsreader', Georgia, serif;
-}
+}}
 
-#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
-.block-container { max-width: 1120px; padding-top: 1.4rem; padding-bottom: 2.5rem; }
+#MainMenu, footer, header[data-testid="stHeader"] {{ visibility: hidden; height: 0; }}
+.block-container {{ max-width: 1120px; padding-top: 1.4rem; padding-bottom: 2.5rem; }}
 
-h1, h2, h3 {
+h1, h2, h3 {{
   font-family: 'Cormorant Garamond', Georgia, serif;
   color: var(--ink);
   letter-spacing: 0.01em;
-}
+}}
 
-.hero {
+.hero {{
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -166,27 +155,27 @@ h1, h2, h3 {
   border-radius: 18px;
   padding: 22px 26px;
   box-shadow: 0 12px 32px rgba(62, 34, 18, 0.08);
-}
-.hero .center { text-align: center; flex: 1; }
-.hero .om {
+}}
+.hero .center {{ text-align: center; flex: 1; }}
+.hero .om {{
   font-family: 'Tiro Devanagari Sanskrit', serif;
   font-size: 34px;
   line-height: 1.1;
   color: var(--accent);
-}
-.hero h1 {
+}}
+.hero h1 {{
   margin: 2px 0 4px;
   font-size: 42px;
   line-height: 1.05;
   color: var(--ink);
-}
-.hero .tagline {
+}}
+.hero .tagline {{
   margin: 0;
   color: var(--ink-muted);
   font-size: 16px;
   font-style: italic;
-}
-.hero .mantra {
+}}
+.hero .mantra {{
   font-family: 'Tiro Devanagari Sanskrit', serif;
   margin-top: 10px;
   color: #7c5220;
@@ -194,40 +183,32 @@ h1, h2, h3 {
   border-top: 1px dashed rgba(140, 59, 25, 0.25);
   padding-top: 8px;
   display: inline-block;
-}
+}}
 
-.deity {
+.deity {{
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 112px;
   flex-shrink: 0;
-}
-.deity svg {
+}}
+.deity svg, .deity img {{
   width: 96px;
   height: 110px;
+  object-fit: cover;
   border-radius: 12px;
   border: 1px solid rgba(194, 152, 75, 0.55);
   background: #fbf6ea;
-}
-.deity img {
-  width: 96px;
-  height: 110px;
-  object-fit: contain;
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid rgba(194, 152, 75, 0.55);
-  background: #fbf6ea;
-}
-.deity span {
+}}
+.deity span {{
   margin-top: 5px;
   font-size: 12px;
   color: var(--ink-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-}
+}}
 
-.shelf-rule {
+.shelf-rule {{
   display: flex;
   align-items: center;
   gap: 12px;
@@ -236,23 +217,23 @@ h1, h2, h3 {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-.shelf-rule::before, .shelf-rule::after {
+}}
+.shelf-rule::before, .shelf-rule::after {{
   content: "";
   flex: 1;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(194, 152, 75, 0.7), transparent);
-}
+}}
 
-.book-card {
+.book-card {{
   background: var(--paper-card);
   border: 1px solid rgba(194, 152, 75, 0.45);
   border-radius: 14px;
   padding: 12px 12px 10px;
   box-shadow: 0 6px 18px rgba(62, 34, 18, 0.06);
   margin-bottom: 8px;
-}
-.card-title {
+}}
+.card-title {{
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
   font-size: 20px;
@@ -260,21 +241,21 @@ h1, h2, h3 {
   margin: 10px 0 2px;
   line-height: 1.18;
   min-height: 48px;
-}
-.card-meta {
+}}
+.card-meta {{
   font-size: 13px;
   color: var(--ink-muted);
   margin-bottom: 8px;
-}
+}}
 
-div[data-testid="stImage"] img {
+div[data-testid="stImage"] img {{
   border-radius: 8px;
   border: 1px solid rgba(62, 34, 18, 0.14);
   box-shadow: 0 8px 20px rgba(62, 34, 18, 0.12);
   background: #fff;
-}
+}}
 
-.stButton>button, .stDownloadButton>button {
+.stButton>button, .stDownloadButton>button {{
   border-radius: 10px;
   border: 1px solid rgba(140, 59, 25, 0.45);
   color: var(--ink);
@@ -282,35 +263,35 @@ div[data-testid="stImage"] img {
   font-family: 'Newsreader', Georgia, serif;
   font-weight: 500;
   transition: all 0.15s ease;
-}
-.stButton>button:hover, .stDownloadButton>button:hover {
+}}
+.stButton>button:hover, .stDownloadButton>button:hover {{
   background: var(--accent);
   color: #fffdf8;
   border-color: var(--accent);
-}
+}}
 
 .st-key-bar div[data-testid="stHorizontalBlock"],
 .st-key-nav div[data-testid="stHorizontalBlock"],
-.st-key-nav2 div[data-testid="stHorizontalBlock"] {
+.st-key-nav2 div[data-testid="stHorizontalBlock"] {{
   flex-wrap: nowrap !important;
   gap: 8px;
   align-items: end;
-}
+}}
 .st-key-bar div[data-testid="stColumn"],
 .st-key-nav div[data-testid="stColumn"],
-.st-key-nav2 div[data-testid="stColumn"] {
+.st-key-nav2 div[data-testid="stColumn"] {{
   min-width: 0 !important;
   width: auto !important;
   flex: 1 1 0 !important;
-}
+}}
 
-.reader-title {
+.reader-title {{
   text-align: center;
   margin: 8px 0 12px;
   font-size: 32px;
-}
+}}
 
-.footer {
+.footer {{
   text-align: center;
   color: var(--ink-muted);
   margin-top: 36px;
@@ -318,29 +299,29 @@ div[data-testid="stImage"] img {
   border-top: 1px solid rgba(194, 152, 75, 0.35);
   font-family: 'Tiro Devanagari Sanskrit', serif;
   font-size: 16px;
-}
+}}
 
-@media (max-width: 640px) {
-  .hero { padding: 14px 12px; gap: 8px; }
-  .deity { width: 54px; }
-  .deity svg, .deity img { width: 52px; height: 62px; }
-  .deity span { display: none; }
-  .hero h1 { font-size: 28px; }
-  .hero .om { font-size: 26px; }
-  .hero .tagline { font-size: 13px; }
-  .hero .mantra { font-size: 12px; }
-  .st-key-grid div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 12px; }
-  .st-key-grid div[data-testid="stColumn"] {
+@media (max-width: 640px) {{
+  .hero {{ padding: 14px 12px; gap: 8px; }}
+  .deity {{ width: 54px; }}
+  .deity svg, .deity img {{ width: 52px; height: 62px; }}
+  .deity span {{ display: none; }}
+  .hero h1 {{ font-size: 28px; }}
+  .hero .om {{ font-size: 26px; }}
+  .hero .tagline {{ font-size: 13px; }}
+  .hero .mantra {{ font-size: 12px; }}
+  .st-key-grid div[data-testid="stHorizontalBlock"] {{ flex-wrap: wrap !important; gap: 12px; }}
+  .st-key-grid div[data-testid="stColumn"] {{
     flex: 0 0 calc(50% - 6px) !important;
     min-width: 0 !important;
     width: calc(50% - 6px) !important;
-  }
-  .card-title { font-size: 17px; min-height: 40px; }
-}
+  }}
+  .card-title {{ font-size: 17px; min-height: 40px; }}
+}}
 </style>
-""".replace("__BG_TILE__", BG_TILE)
-
-st.markdown(CSS, unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 
 def list_books() -> list[Path]:
@@ -393,7 +374,7 @@ def header() -> None:
   </div>
   {deity('vishnu', 'Vishnu', vishnu_emblem())}
 </div>
-<div class='shelf-rule'><span>TatvaVaani Archive</span></div>
+<div class='shelf-rule'><span>Telugubooks Archive</span></div>
 """,
         unsafe_allow_html=True,
     )
@@ -422,3 +403,87 @@ def library(books: list[Path]) -> None:
     st.markdown(f"### Collected Works · {len(items)} book{'s' if len(items) != 1 else ''}")
 
     per_row = 4
+    grid = st.container(key="grid")
+    for start in range(0, len(items), per_row):
+        cols = grid.columns(per_row, gap="medium")
+        for col, (p, info) in zip(cols, items[start : start + per_row]):
+            with col:
+                st.markdown("<div class='book-card'>", unsafe_allow_html=True)
+                st.image(render_page(str(p), p.stat().st_mtime, 1, 0.65), use_container_width=True)
+                st.markdown(
+                    f"<div class='card-title'>{info['title']}</div>"
+                    f"<div class='card-meta'>{info['pages']} pages</div>",
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    "Open to Read",
+                    key=f"read_{p.name}",
+                    on_click=open_book,
+                    args=(p.name,),
+                    use_container_width=True,
+                )
+                st.markdown("</div>", unsafe_allow_html=True)
+
+
+def reader(path: Path) -> None:
+    info = book_info(str(path), path.stat().st_mtime)
+    total = info["pages"]
+    st.session_state.page = max(1, min(total, st.session_state.get("page", 1)))
+
+    with st.container(key="bar"):
+        top = st.columns(2)
+        top[0].button("← Back to Library", on_click=close_book, use_container_width=True)
+        top[1].download_button(
+            "Download PDF",
+            path.read_bytes(),
+            file_name=path.name,
+            mime="application/pdf",
+            use_container_width=True,
+        )
+
+    st.markdown(f"<h2 class='reader-title'>{info['title']}</h2>", unsafe_allow_html=True)
+
+    page = st.session_state.page
+    with st.container(key="nav"):
+        nav = st.columns([1, 1.3, 1])
+        nav[0].button("◀ Prev", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
+        nav[1].number_input(f"Page (of {total})", min_value=1, max_value=total, key="page")
+        nav[2].button("Next ▶", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
+
+    zoom = st.session_state.get("zoom", 2.0)
+    st.image(render_page(str(path), path.stat().st_mtime, st.session_state.page, zoom), use_container_width=True)
+
+    with st.container(key="nav2"):
+        bottom = st.columns([1, 1.3, 1])
+        bottom[0].button("◀ Prev ", on_click=step, args=(-1, total), disabled=page <= 1, use_container_width=True)
+        bottom[1].markdown(
+            f"<p style='text-align:center;color:#75533b;margin:8px 0'>{st.session_state.page} / {total}</p>",
+            unsafe_allow_html=True,
+        )
+        bottom[2].button("Next ▶ ", on_click=step, args=(1, total), disabled=page >= total, use_container_width=True)
+
+    st.select_slider(
+        "Reading magnification",
+        options=[1.0, 1.5, 2.0, 2.5],
+        key="zoom",
+        format_func=lambda z: {1.0: "Small", 1.5: "Medium", 2.0: "Large", 2.5: "Extra large"}[z],
+    )
+
+
+books = list_books()
+names = {p.name: p for p in books}
+
+if "book" not in st.session_state:
+    wanted = st.query_params.get("book")
+    st.session_state.book = wanted if wanted in names else None
+    st.session_state.page = 1
+st.session_state.setdefault("zoom", 2.0)
+
+header()
+if st.session_state.book in names:
+    reader(names[st.session_state.book])
+else:
+    library(books)
+
+st.markdown("<div class='footer'>॥ सर्वे भवन्तु सुखिनः ॥</div>", unsafe_allow_html=True)
+
